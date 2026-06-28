@@ -2,6 +2,7 @@ import { Upload, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useState, useRef } from "react";
 import { cn } from "@/lib/utils";
+import { APP_BRAND } from "@/config/brand";
 
 interface ImageUploadProps {
   onImageUpload: (imageData: string) => void;
@@ -130,7 +131,7 @@ export function ImageUpload({ onImageUpload, isProcessing }: ImageUploadProps) {
             </div>
           )}
           <div className="space-y-2">
-            <p className="text-sm font-semibold">{isProcessing ? "Analyse en cours..." : "Telechargez votre carte grise Volvo"}</p>
+            <p className="text-sm font-semibold">{isProcessing ? "Analyse en cours..." : APP_BRAND.uploadPrompt}</p>
             <p className="text-xs text-muted-foreground">
               {isProcessing ? "Extraction des informations du vehicule" : "PNG, JPG, JPEG, WEBP, PDF - Glissez-deposez ou cliquez"}
             </p>

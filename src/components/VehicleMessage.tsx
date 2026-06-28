@@ -3,6 +3,7 @@ import { Car, Settings, CheckCircle2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import type { VehicleInfo } from "@/services/geminiService";
 import { cn } from "@/lib/utils";
+import { APP_BRAND } from "@/config/brand";
 
 interface VehicleMessageProps {
   vehicle: VehicleInfo;
@@ -12,7 +13,7 @@ interface VehicleMessageProps {
 export function VehicleMessage({ vehicle, onUpdate }: VehicleMessageProps) {
   const [isEditingImmat, setIsEditingImmat] = useState(false);
   const [immatInput, setImmatInput] = useState(vehicle.immatriculation || vehicle.immatriculationRaw || "");
-  const modelBadge = { name: "Volvo", color: "bg-primary" };
+  const modelBadge = { name: APP_BRAND.displayName, color: "bg-primary" };
   const summaryLine = [vehicle.marque, vehicle.modele || modelBadge.name, vehicle.annee].filter(Boolean).join(" - ");
 
   return (

@@ -1,4 +1,5 @@
 import type { RankedPart } from "@/data/partsDatabase";
+import { APP_BRAND, isAcceptedVehicleBrand } from "@/config/brand";
 
 const env = import.meta.env as Record<string, string | undefined>;
 const GEMINI_API_KEY = env.VITE_GEMINI_API_KEY || env.GEMINI_API_KEY;
@@ -299,9 +300,9 @@ function salvageVehicleInfoFromText(text: string): Partial<VehicleInfo> | null {
 }
 
 async function runFallbackVehicleOcr(mimeType: string, base64Data: string) {
-  const fallbackPrompt = `Lis cette carte grise Volvo et retourne un JSON tres court avec les champs dans cet ordre exact:
+  const fallbackPrompt = `Lis cette carte grise ${APP_BRAND.displayName} et retourne un JSON tres court avec les champs dans cet ordre exact:
 {
-  "marque": "VOLVO ou autre marque detectee",
+  "marque": "${APP_BRAND.uppercaseName} ou autre marque detectee",
   "modele": "modele ou null",
   "annee": "annee ou null",
   "immatriculation": "immatriculation tunisienne au format 246 TU 9072 ou null",
@@ -312,7 +313,7 @@ Regles:
 - Reponds uniquement en JSON.
 - Pas de texte autour.
 - Ne confonds pas le VIN avec l'immatriculation.
-- Si la marque n'est pas Volvo, retourne quand meme la marque detectee.`;
+- Si la marque n'est pas ${APP_BRAND.displayName}, retourne quand meme la marque detectee.`;
 
   const text = await callGemini(
     [
@@ -380,13 +381,13 @@ export async function extractVehicleInfoFromImage(imageData: string): Promise<Ve
 
 OBJECTIF:
 - Lire la carte grise.
-- Verifier si la marque du vehicule est VOLVO.
+- Verifier si la marque du vehicule est ${APP_BRAND.uppercaseName} ou MERCEDES-BENZ.
 - Extraire l'immatriculation, le VIN, la marque, le modele, le type moteur et l'annee si visibles.
 
 CONSIGNES:
-- Cherche d'abord la marque VOLVO n'importe ou sur le document.
+- Cherche d'abord la marque ${APP_BRAND.uppercaseName} n'importe ou sur le document.
 - Si possible, retourne l'immatriculation tunisienne au format propre "246 TU 9072" ou "12345 TU 678".
-- Si la marque visible n'est pas VOLVO, retourne exactement:
+- Si la marque visible n'est pas ${APP_BRAND.uppercaseName} ou MERCEDES-BENZ, retourne exactement:
 {"error":"invalid_model","detected_marque":"[marque vue ou inconnue]","detected_modele":"[modele vu ou inconnu]"}
 - Si l'image est illisible, retourne exactement:
 {"error":"unreadable","reason":"description courte"}
@@ -398,7 +399,7 @@ RETOURNE TOUJOURS UN JSON BRUT, SANS TEXTE AUTOUR:
 {
   "immatriculation": "numero trouve ou null",
   "vin": "vin trouve ou null",
-  "marque": "VOLVO si trouve, sinon la marque vue",
+  "marque": "${APP_BRAND.uppercaseName} si trouve, sinon la marque vue",
   "modele": "modele trouve ou null",
   "typeMoteur": "type moteur si visible ou null",
   "annee": "annee sur 4 chiffres ou null",
@@ -492,7 +493,7 @@ RETOURNE TOUJOURS UN JSON BRUT, SANS TEXTE AUTOUR:
     }
 
     const marque = (parsed.marque || "").toString().toUpperCase().trim();
-    if (!marque.includes("VOLVO")) {
+    if (!isAcceptedVehicleBrand(marque)) {
       const error = new Error("INVALID_MODEL") as any;
       error.detectedMarque = parsed.marque || "Non detecte";
       error.detectedModele = parsed.modele || "Non detecte";
@@ -549,7 +550,7 @@ RETOURNE TOUJOURS UN JSON BRUT, SANS TEXTE AUTOUR:
       }
     }
 
-    parsed.marque = "VOLVO";
+    parsed.marque = APP_BRAND.uppercaseName;
     parsed.modele = parsed.modele ? parsed.modele.toString().trim() : undefined;
 
     const yearRaw = (parsed.annee || "").toString();
@@ -586,11 +587,11 @@ export async function analyzePartSearchIntent(
     }
     return fastIntent;
   }
-  const prompt = `Tu analyses une demande utilisateur pour rechercher une piece automobile Volvo.
+  const prompt = `Tu analyses une demande utilisateur pour rechercher une piece automobile ${APP_BRAND.displayName}.
 
 VEHICULE:
-- Marque: ${vehicle?.marque || "VOLVO"}
-- Modele: ${vehicle?.modele || "Volvo"}
+- Marque: ${vehicle?.marque || APP_BRAND.uppercaseName}
+- Modele: ${vehicle?.modele || APP_BRAND.displayName}
 - Annee: ${vehicle?.annee || "Non renseignee"}
 
 HISTORIQUE RECENT:
@@ -680,11 +681,11 @@ export async function analyzePartsBatchRequest(
     };
   }
 
-  const prompt = `Tu analyses une demande utilisateur pour rechercher une ou plusieurs pieces automobiles Volvo.
+  const prompt = `Tu analyses une demande utilisateur pour rechercher une ou plusieurs pieces automobiles ${APP_BRAND.displayName}.
 
 VEHICULE:
-- Marque: ${vehicle?.marque || "VOLVO"}
-- Modele: ${vehicle?.modele || "Volvo"}
+- Marque: ${vehicle?.marque || APP_BRAND.uppercaseName}
+- Modele: ${vehicle?.modele || APP_BRAND.displayName}
 - Annee: ${vehicle?.annee || "Non renseignee"}
 
 HISTORIQUE RECENT:
@@ -753,7 +754,7 @@ export async function resolvePartSearchWithGemini(
   candidates: RankedPart[],
   intent: PartSearchIntent,
 ): Promise<string> {
-  const prompt = `Tu es le conseiller IA Volvo d'une demonstration premium specialisee dans la recherche de pieces de rechange.
+  const prompt = `Tu es le conseiller IA ${APP_BRAND.displayName} d'une demonstration premium specialisee dans la recherche de pieces de rechange.
 
 CONTEXTE VEHICULE:
 ${context}

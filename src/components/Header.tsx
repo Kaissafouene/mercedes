@@ -1,5 +1,6 @@
 import { Car } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { APP_BRAND } from "@/config/brand";
 
 interface HeaderProps {
   vehicleCount: number;
@@ -13,8 +14,8 @@ export function Header({ vehicleCount }: HeaderProps) {
           <div className="relative">
             <div className="h-20 w-20 relative">
               <img
-                src="/logo-volvo.png"
-                alt="Volvo Logo"
+                src={APP_BRAND.logoPath}
+                alt={`${APP_BRAND.displayName} Logo`}
                 className="w-full h-full object-contain"
               />
               {vehicleCount > 0 && (
@@ -29,10 +30,10 @@ export function Header({ vehicleCount }: HeaderProps) {
           </div>
           <div>
             <h1 className="text-3xl font-bold bg-gradient-to-r from-primary via-primary to-secondary bg-clip-text text-transparent">
-              Volvo Parts Assistant
+              {APP_BRAND.assistantTitle}
             </h1>
             <p className="text-sm text-muted-foreground">
-              Une experience de recherche de pieces pensee pour l'univers Volvo
+              {APP_BRAND.tagline}
             </p>
           </div>
         </div>
@@ -41,7 +42,7 @@ export function Header({ vehicleCount }: HeaderProps) {
       {vehicleCount > 0 && (
         <div className="flex items-center gap-2 text-xs text-muted-foreground animate-in fade-in-50 slide-in-from-top-2">
           <Car className="h-3.5 w-3.5" />
-          <span>{vehicleCount} vehicule{vehicleCount > 1 ? "s" : ""} Volvo charge{vehicleCount > 1 ? "s" : ""}</span>
+          <span>{vehicleCount} vehicule{vehicleCount > 1 ? "s" : ""} {APP_BRAND.displayName} charge{vehicleCount > 1 ? "s" : ""}</span>
         </div>
       )}
     </div>

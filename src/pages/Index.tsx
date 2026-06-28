@@ -16,7 +16,7 @@ import {
   type VehicleInfo,
 } from "@/services/geminiService";
 import { buildPartSearchCandidates, type RankedPart } from "@/data/partsDatabase";
-import { volvoParts } from "@/data/volvoPartsDatabase";
+import { APP_BRAND, CATALOG_MODEL } from "@/config/brand";
 
 interface Message {
   id: string;
@@ -147,7 +147,7 @@ const mergeCandidatePools = (queries: string[]) => {
   queries
     .filter(Boolean)
     .forEach((query) => {
-      buildPartSearchCandidates(query, "volvo", 24).forEach((candidate) => {
+      buildPartSearchCandidates(query, CATALOG_MODEL, 24).forEach((candidate) => {
         const existing = merged.get(candidate.reference);
         if (!existing || candidate.searchScore > existing.searchScore) {
           merged.set(candidate.reference, candidate);
@@ -396,7 +396,7 @@ const sanitizeDisplayLabel = (value: string, vehicle?: VehicleInfo) => {
   }
 
   cleaned = cleaned
-    .replace(/\bvolvo\b/gi, "")
+    .replace(/\b(?:volvo|mercedes|benz)\b/gi, "")
     .replace(/\b(non|oui|ok|je veux|je parle|je cherche|nheb|n7eb|choufli|behi|tawa|nlawej|lawwej|aussi)\b/gi, "")
     .replace(/\s+/g, " ")
     .trim();
@@ -483,20 +483,20 @@ const Index = () => {
         appendMessage({
           id: makeId(),
           role: "assistant",
-          content: "Carte grise Volvo validee.\nJe suis pret a vous accompagner pour la recherche de pieces, de prix et de disponibilites.",
+          content: APP_BRAND.validatedCardMessage,
         });
         setShowUpload(false);
       } else {
         appendMessage({
           id: makeId(),
           role: "assistant",
-          content: `Un nouveau vehicule Volvo a ete ajoute a la session (${vehicleCount} au total).`,
+          content: `${APP_BRAND.addedVehicleMessage} (${vehicleCount} au total).`,
         });
       }
 
       toast({
         title: "Carte grise analysee",
-        description: `${info.marque || "VOLVO"} ${info.modele || ""}`.trim(),
+        description: `${info.marque || APP_BRAND.uppercaseName} ${info.modele || ""}`.trim(),
       });
     } catch (error: any) {
       const errorMessage = error?.message || "";
@@ -506,7 +506,7 @@ const Index = () => {
       if (errorMessage === "INVALID_MODEL") {
         const detectedMarque = error.detectedMarque || "Non detecte";
         const detectedModele = error.detectedModele || "Non detecte";
-        description = `Seules les cartes grises Volvo sont acceptees.\n\nDetecte: ${detectedMarque} ${detectedModele}`;
+        description = `${APP_BRAND.onlyAcceptedCardsMessage}\n\nDetecte: ${detectedMarque} ${detectedModele}`;
       } else if (errorMessage === "MISSING_GEMINI_API_KEY") {
         title = "Configuration manquante";
         description = "Ajoutez VITE_GEMINI_API_KEY dans le fichier .env.";
@@ -745,7 +745,7 @@ const Index = () => {
         appendMessage({
           id: makeId(),
           role: "assistant",
-          content: `Avec plaisir. Je peux poursuivre la recherche pour votre ${activeVehicle.modele || "Volvo"} des que vous le souhaitez.`,
+          content: `Avec plaisir. Je peux poursuivre la recherche pour votre ${activeVehicle.modele || APP_BRAND.displayName} des que vous le souhaitez.`,
         });
         return;
       }
@@ -792,10 +792,10 @@ const Index = () => {
           <div className="flex-1 flex flex-col items-center justify-center space-y-6 animate-in fade-in-50">
             <div className="text-center space-y-4 max-w-md">
               <div className="w-28 h-28 mx-auto">
-                <img src="/logo-volvo.png" alt="Volvo Logo" className="w-full h-full object-contain" />
+                <img src={APP_BRAND.logoPath} alt={`${APP_BRAND.displayName} Logo`} className="w-full h-full object-contain" />
               </div>
-              <h2 className="text-2xl font-bold text-foreground">Volvo Parts Assistant</h2>
-              <p className="text-muted-foreground">Importez une carte grise Volvo pour ouvrir la recherche conversationnelle de pieces.</p>
+              <h2 className="text-2xl font-bold text-foreground">{APP_BRAND.assistantTitle}</h2>
+              <p className="text-muted-foreground">{APP_BRAND.uploadIntro}</p>
             </div>
             <ImageUpload onImageUpload={handleImageUpload} isProcessing={isProcessingImage} />
           </div>
@@ -864,7 +864,7 @@ const Index = () => {
                   <Send className="h-4 w-4" />
                 </Button>
               </div>
-              <p className="text-xs text-center text-muted-foreground">Presentation Volvo - Recherche intelligente et guidee dans le catalogue local</p>
+              <p className="text-xs text-center text-muted-foreground">{APP_BRAND.presentationLabel}</p>
             </div>
           </>
         )}

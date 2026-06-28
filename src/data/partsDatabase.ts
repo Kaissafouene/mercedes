@@ -6,7 +6,7 @@ export interface Part {
   vehicleType: string;
   priceHT: number;
   stock: number;
-  model: "volvo";
+  model: string;
 }
 
 export interface RankedPart extends Part {
@@ -302,7 +302,7 @@ const indexedParts: IndexedPart[] = volvoParts.map((part) => {
   };
 });
 
-export function buildPartSearchCandidates(query: string, model?: "volvo", limit = 40): RankedPart[] {
+export function buildPartSearchCandidates(query: string, model?: string, limit = 40): RankedPart[] {
   const intent = analyzeQuery(query);
   if (intent.tokens.length === 0) return [];
 
@@ -389,6 +389,6 @@ export function buildPartSearchCandidates(query: string, model?: "volvo", limit 
   return ranked.slice(0, limit);
 }
 
-export function searchParts(query: string, model?: "volvo"): Part[] {
+export function searchParts(query: string, model?: string): Part[] {
   return buildPartSearchCandidates(query, model, 8).map(({ searchScore, searchSignals, ...part }) => part);
 }
